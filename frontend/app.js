@@ -97,7 +97,7 @@ function getIconFilename(iconId) {
 function renderIcon(iconId, name, sizeClass) {
   const icon = iconsMap[iconId];
   if (icon) {
-    return `<img src="/icons/${icon.filename}" alt="${name}">`;
+    return `<img src="/icons/${icon.filename}?v=${icon.id}" alt="${name}">`;
   }
   const letter = name ? name.charAt(0) : '?';
   return `<div class="icon-placeholder ${sizeClass}">${letter}</div>`;
@@ -517,7 +517,7 @@ async function loadIconsList() {
     row.className = 'item-row';
     row.innerHTML = `
       <div class="item-row-info">
-        <img src="/icons/${icon.filename}" alt="${icon.name}">
+        <img src="/icons/${icon.filename}?v=${icon.id}" alt="${icon.name}">
         <span>${icon.name}</span>
         <span style="color:#888">(${icon.filename})</span>
       </div>
