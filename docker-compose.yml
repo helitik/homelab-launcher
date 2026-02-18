@@ -6,8 +6,8 @@ services:
     volumes:
       - icons:/icons:ro
     environment:
-      DASHBOARD_TITLE: ${DASHBOARD_TITLE:-homelab launcher}
-      DASHBOARD_PORT: ${DASHBOARD_PORT:-8080}
+      - DASHBOARD_TITLE=${DASHBOARD_TITLE:-homelab launcher}
+      - DASHBOARD_PORT=${DASHBOARD_PORT:-8080}
     depends_on:
       - backend
 
@@ -16,12 +16,12 @@ services:
     volumes:
       - icons:/app/icons
     environment:
-      DB_USER: ${DB_USER:-dashboard}
-      DB_PASSWORD: ${DB_PASSWORD:-dashboard}
-      DB_HOST: ${DB_HOST:-db}
-      DB_PORT: ${DB_PORT:-3306}
-      DB_NAME: ${DB_NAME:-dashboard}
-      ICONS_DIR: /app/icons
+      - DB_USER=${MYSQL_USER:-dashboard}
+      - DB_PASSWORD=${MYSQL_PASSWORD:-dashboard}
+      - DB_HOST=${MYSQL_HOST:-db}
+      - DB_PORT=${MYSQL_PORT:-3306}
+      - DB_NAME=${MYSQL_DATABASE:-dashboard}
+      - ICONS_DIR=/app/icons
     depends_on:
       db:
         condition: service_healthy
@@ -31,15 +31,17 @@ services:
     volumes:
       - db_data:/var/lib/mysql
     environment:
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
-      MARIADB_DATABASE: ${DB_NAME:-dashboard}
-      MARIADB_USER: ${DB_USER:-dashboard}
-      MARIADB_PASSWORD: ${DB_PASSWORD:-dashboard}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-rootpassword}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-dashboard}
+      - MYSQL_USER=${MYSQL_USER:-dashboard}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-dashboard}
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 5s
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-rootpassword}"]
+      interval: 10s
       timeout: 5s
-      retries: 30
+      retries: 10
+      start_period: 60s
 
 volumes:
   db_data:
