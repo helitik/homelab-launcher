@@ -295,6 +295,24 @@ body {
   filter: brightness(0.95);
 }
 
+/* Icon placeholder for items without an icon */
+.icon-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 229, 160, 0.1);
+  border: 1px solid rgba(0, 229, 160, 0.25);
+  border-radius: 8px;
+  color: #00e5a0;
+  font-weight: 700;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.icon-placeholder-lg { width: 64px; height: 64px; font-size: 24px; margin-top: 15px; }
+.icon-placeholder-sm { width: 24px; height: 24px; font-size: 11px; border-radius: 4px; }
+.icon-placeholder-md { width: 28px; height: 28px; font-size: 12px; border-radius: 4px; }
+
 .card h2 {
   margin: 10px 0 5px;
   font-size: 18px;

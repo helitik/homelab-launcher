@@ -94,6 +94,15 @@ function getIconFilename(iconId) {
   return icon ? icon.filename : '';
 }
 
+function renderIcon(iconId, name, sizeClass) {
+  const icon = iconsMap[iconId];
+  if (icon) {
+    return `<img src="/icons/${icon.filename}" alt="${name}">`;
+  }
+  const letter = name ? name.charAt(0) : '?';
+  return `<div class="icon-placeholder ${sizeClass}">${letter}</div>`;
+}
+
 function renderCategorySection(title, items) {
   const section = document.createElement('div');
   section.className = 'category-section';
@@ -111,7 +120,7 @@ function renderCategorySection(title, items) {
     card.href = item.url;
     card.target = '_blank';
     card.innerHTML = `
-      <img src="/icons/${getIconFilename(item.icon_id)}" alt="${item.name}">
+      ${renderIcon(item.icon_id, item.name, 'icon-placeholder-lg')}
       <h2>${item.name}</h2>
       <p>${item.ip_address}</p>
     `;
@@ -225,7 +234,7 @@ async function loadItemsList() {
       row.dataset.id = item.id;
       row.innerHTML = `
         <div class="item-row-info">
-          <img src="/icons/${getIconFilename(item.icon_id)}" alt="${item.name}">
+          ${renderIcon(item.icon_id, item.name, 'icon-placeholder-sm')}
           <span>${item.name}</span>
         </div>
         <div class="item-row-actions">
@@ -615,7 +624,7 @@ function renderSearchResults(items) {
     div.className = 'search-result-item';
     div.dataset.index = index;
     div.innerHTML = `
-      <img src="/icons/${getIconFilename(item.icon_id)}" alt="${item.name}">
+      ${renderIcon(item.icon_id, item.name, 'icon-placeholder-md')}
       <span class="search-item-name">${item.name}</span>
       <span class="search-item-ip">${item.ip_address}</span>
     `;
