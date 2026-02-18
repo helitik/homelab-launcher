@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>__DASHBOARD_TITLE__</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="header">
+    <div class="header-brand">
+      <img src="logo.png" alt="Logo" class="header-logo">
+      <h1 class="header-title">__DASHBOARD_TITLE__</h1>
+    </div>
+    <div class="header-actions">
+      <button id="search-btn" title="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><line x1="16" y1="16" x2="22" y2="22"/></svg></button>
+      <button id="settings-btn" title="Settings">&#9881;</button>
+    </div>
+  </div>
+
+  <div class="container" id="cards-container"></div>
+
+  <!-- Empty state splash -->
+  <div id="empty-splash" class="empty-splash" style="display:none">
+    <pre class="splash-ascii">+======================================+
+|  +---------------------------------+ |
+|  | root@netdash:~$ scan --all      | |
+|  |                                 | |
+|  |   *--- node_01 -- [ OFFLINE ]   | |
+|  |   *--- node_02 -- [ OFFLINE ]   | |
+|  |   *--- node_03 -- [ OFFLINE ]   | |
+|  |                                 | |
+|  | >> 0 active nodes               | |
+|  | >> awaiting configuration...    | |
+|  +---------------------------------+ |
++======================================+</pre>
+    <div class="splash-text">> no nodes detected on network<span class="splash-cursor">_</span></div>
+    <div class="splash-subtext">> initialize first node to begin monitoring...</div>
+    <button id="splash-add-btn" class="splash-btn">[  Add First Node  ]</button>
+  </div>
+
+  <!-- Search Popup -->
+  <div class="search-overlay" id="search-overlay">
+    <div class="search-popup">
+      <input type="text" id="search-input" placeholder="Search items..." autocomplete="off">
+      <div id="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Manage Items</h2>
+        <div class="modal-header-actions">
+          <button type="button" id="icons-btn" class="header-action-btn">Icons</button>
+          <button type="button" id="categories-btn" class="header-action-btn">Categories</button>
+          <button class="modal-close" id="modal-close">&times;</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Item form -->
+        <form id="item-form">
+          <input type="hidden" id="form-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="form-name">Name</label>
+              <input type="text" id="form-name" required>
+            </div>
+            <div class="form-group">
+              <label for="form-ip">IP Address</label>
+              <input type="text" id="form-ip" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="form-url">URL</label>
+            <input type="text" id="form-url" required value="https://" placeholder="https://" pattern="https?://.*" title="L'URL doit commencer par http:// ou https://">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="form-icon">Icon</label>
+              <select id="form-icon" required></select>
+            </div>
+            <div class="form-group">
+              <label for="form-category">Category</label>
+              <select id="form-category">
+                <option value="">-- No category --</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="form-submit-btn">Add Item</button>
+            <button type="button" id="form-cancel-btn" style="display:none">Cancel</button>
+          </div>
+        </form>
+
+        <hr>
+
+        <!-- Items list -->
+        <div id="items-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Categories Modal -->
+  <div class="modal-overlay" id="cat-modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Manage Categories</h2>
+        <button class="modal-close" id="cat-modal-close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="cat-form">
+          <input type="hidden" id="cat-form-id">
+          <div class="form-group">
+            <label for="cat-form-name">Name</label>
+            <input type="text" id="cat-form-name" required>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="cat-form-submit-btn">Add Category</button>
+            <button type="button" id="cat-form-cancel-btn" style="display:none">Cancel</button>
+          </div>
+        </form>
+
+        <hr>
+
+        <div id="categories-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Icons Modal -->
+  <div class="modal-overlay" id="icon-modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Manage Icons</h2>
+        <button class="modal-close" id="icon-modal-close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="icon-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="icon-form-name">Name</label>
+              <input type="text" id="icon-form-name" required maxlength="100">
+            </div>
+            <div class="form-group">
+              <label for="icon-form-file">File</label>
+              <input type="file" id="icon-form-file" accept="image/*" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="icon-form-submit-btn">Upload Icon</button>
+          </div>
+        </form>
+
+        <hr>
+
+        <div id="icons-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+  </script>
+</body>
+</html>

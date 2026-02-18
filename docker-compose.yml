@@ -1,0 +1,46 @@
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "${DASHBOARD_PORT:-8080}:${DASHBOARD_PORT:-8080}"
+    volumes:
+      - icons:/icons:ro
+    environment:
+      DASHBOARD_TITLE: ${DASHBOARD_TITLE:-homelab launcher}
+      DASHBOARD_PORT: ${DASHBOARD_PORT:-8080}
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    volumes:
+      - icons:/app/icons
+    environment:
+      DB_USER: ${DB_USER:-dashboard}
+      DB_PASSWORD: ${DB_PASSWORD:-dashboard}
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-dashboard}
+      ICONS_DIR: /app/icons
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11
+    volumes:
+      - db_data:/var/lib/mysql
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MARIADB_DATABASE: ${DB_NAME:-dashboard}
+      MARIADB_USER: ${DB_USER:-dashboard}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-dashboard}
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db_data:
+  icons:
