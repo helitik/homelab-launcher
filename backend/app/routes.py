@@ -177,10 +177,8 @@ def delete_icon(icon_id: int, db: Session = Depends(get_db)):
     if not db_icon:
         raise HTTPException(status_code=404, detail="Icon not found")
 
-    # Check if used by any items
-    usage_count = db.query(Item).filter(Item.icon_id == icon_id).count()
-    if usage_count > 0:
-        raise HTTPException(status_code=409, detail=f"Icon is used by {usage_count} item(s)")
+    # Detach icon from items that use it
+    db.query(Item).filter(Item.icon_id == icon_id).update({"icon_id": None})
 
     # Delete file from disk
     filepath = os.path.join(ICONS_DIR, db_icon.filename)

@@ -43,7 +43,7 @@ class CategoryResponse(CategoryBase):
 
 class ItemBase(BaseModel):
     name: str
-    icon_id: int
+    icon_id: Optional[int] = None
     url: str
     ip_address: str
     category_id: Optional[int] = None

@@ -7,7 +7,7 @@ from sqlalchemy import text
 
 from .config import ICONS_DIR
 from .database import engine, Base
-from .migrate import migrate_database, migrate_icons
+from .migrate import migrate_database, migrate_icons, migrate_icon_nullable
 from .routes import router
 
 logging.basicConfig(level=logging.INFO)
@@ -34,6 +34,7 @@ def startup():
     Base.metadata.create_all(bind=engine)
     migrate_database()
     migrate_icons()
+    migrate_icon_nullable()
 
 
 app.include_router(router)

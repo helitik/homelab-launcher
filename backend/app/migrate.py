@@ -131,3 +131,50 @@ def migrate_icons():
             conn.execute(text("ALTER TABLE items DROP COLUMN icon"))
 
     logger.info("Icons migration complete")
+
+
+def migrate_icon_nullable():
+    """Idempotent migration: make icon_id nullable with ON DELETE SET NULL."""
+    inspector = inspect(engine)
+
+    if "items" not in inspector.get_table_names():
+        return
+
+    columns = {col["name"]: col for col in inspector.get_columns("items")}
+    if "icon_id" not in columns:
+        return
+
+    # Check if icon_id is already nullable
+    if columns["icon_id"].get("nullable") is True:
+        # Also verify FK is SET NULL
+        fks = inspector.get_foreign_keys("items")
+        icon_fk = next(
+            (fk for fk in fks if "icon_id" in fk.get("constrained_columns", [])),
+            None,
+        )
+        if icon_fk is None or icon_fk.get("options", {}).get("ondelete") == "SET NULL":
+            logger.info("icon_id nullable migration already complete")
+            return
+
+    with engine.begin() as conn:
+        # Drop existing FK constraint
+        fks = inspector.get_foreign_keys("items")
+        for fk in fks:
+            if "icon_id" in fk.get("constrained_columns", []):
+                fk_name = fk.get("name")
+                if fk_name:
+                    logger.info(f"Dropping FK constraint {fk_name}")
+                    conn.execute(text(f"ALTER TABLE items DROP FOREIGN KEY {fk_name}"))
+
+        # Modify column to be nullable
+        logger.info("Making icon_id nullable")
+        conn.execute(text("ALTER TABLE items MODIFY COLUMN icon_id INT NULL"))
+
+        # Recreate FK with ON DELETE SET NULL
+        logger.info("Adding FK constraint on items.icon_id -> icons.id with ON DELETE SET NULL")
+        conn.execute(text(
+            "ALTER TABLE items ADD CONSTRAINT fk_items_icon "
+            "FOREIGN KEY (icon_id) REFERENCES icons(id) ON DELETE SET NULL"
+        ))
+
+    logger.info("icon_id nullable migration complete")

@@ -24,7 +24,7 @@ class Item(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     name = Column(String(100), nullable=False)
-    icon_id = Column(Integer, ForeignKey("icons.id", ondelete="RESTRICT"), nullable=False)
+    icon_id = Column(Integer, ForeignKey("icons.id", ondelete="SET NULL"), nullable=True)
     url = Column(String(500), nullable=False)
     ip_address = Column(String(45), nullable=False)
     category_id = Column(Integer, ForeignKey("categories.id", ondelete="SET NULL"), nullable=True)
