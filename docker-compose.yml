@@ -10,6 +10,7 @@ services:
       - DASHBOARD_PORT=${DASHBOARD_PORT:-8080}
     depends_on:
       - backend
+    restart: unless-stopped
 
   backend:
     build: ./backend
@@ -25,6 +26,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
 
   db:
     image: mariadb:11
